@@ -34,18 +34,40 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
         }
+        .loader {
+            border: 4px solid rgba(255,255,255,0.1);
+            border-left-color: #fde047;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body class="flex flex-col items-center justify-center p-4">
 
-    <!-- Contenedor Principal -->
     <div class="w-full max-w-md glass-panel rounded-3xl p-6 relative overflow-hidden">
         
+        <!-- Overlay de Carga -->
+        <div id="loading-overlay" class="hidden absolute inset-0 z-40 bg-purple-900/80 backdrop-blur-sm flex flex-col items-center justify-center">
+            <div class="loader mb-4"></div>
+            <p class="font-semibold text-yellow-300 animate-pulse">Consultando la mente maestra...</p>
+        </div>
+
+        <!-- Modal de Alerta Personalizado -->
+        <div id="custom-alert" class="hidden absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="bg-purple-900 p-6 rounded-2xl border border-white/20 text-center shadow-2xl w-full max-w-[90%] transform transition-transform scale-95" id="custom-alert-box">
+                <p id="custom-alert-text" class="mb-6 font-semibold text-lg text-white"></p>
+                <button onclick="closeAlert()" class="bg-yellow-400 hover:bg-yellow-500 text-purple-900 transition px-8 py-3 rounded-xl font-bold w-full shadow-lg">Aceptar</button>
+            </div>
+        </div>
+
         <!-- Pantalla 1: Menú Principal -->
         <div id="screen-menu" class="flex flex-col items-center text-center fade-in">
             <div class="text-6xl mb-4 float">🧞‍♂️</div>
             <h1 class="text-3xl font-bold mb-2 text-yellow-300">El Genio</h1>
-            <p class="text-sm mb-8 text-gray-200">Piensa en algo y trataré de adivinarlo. Si fallo, ¡me enseñarás y me haré más inteligente!</p>
+            <p class="text-sm mb-8 text-gray-200">¡Ahora con 2 intentos y sistema de reportes!</p>
             
             <h2 class="text-xl font-semibold mb-4">Elige un modo de juego:</h2>
             <div class="grid grid-cols-2 gap-4 w-full">
@@ -64,48 +86,50 @@
             </div>
         </div>
 
-        <!-- Pantalla 2: Juego (Preguntas y Adivinanzas) -->
+        <!-- Pantalla 2: Juego -->
         <div id="screen-game" class="hidden flex flex-col items-center text-center fade-in">
             <button onclick="showScreen('screen-menu')" class="absolute top-4 left-4 text-gray-300 hover:text-white text-sm font-semibold">
                 ← Volver
             </button>
             <div class="text-5xl mb-6 float mt-8" id="game-icon">🧞‍♂️</div>
-            <span id="game-mode-badge" class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold mb-4 uppercase tracking-wider"></span>
+            <div class="flex items-center gap-2 mb-4">
+                <span id="game-mode-badge" class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider"></span>
+                <span id="attempt-badge" class="bg-yellow-500/40 text-yellow-200 px-3 py-1 rounded-full text-xs font-semibold uppercase hidden">¡Último Intento!</span>
+            </div>
             
             <h2 id="question-text" class="text-2xl font-bold mb-8 min-h-[80px] flex items-center justify-center">¿...?</h2>
             
-            <!-- Botones para Preguntas -->
             <div id="question-buttons" class="flex gap-4 w-full">
                 <button onclick="answerQuestion('yes')" class="flex-1 bg-green-500 hover:bg-green-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">Sí</button>
                 <button onclick="answerQuestion('no')" class="flex-1 bg-red-500 hover:bg-red-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">No</button>
             </div>
 
-            <!-- Botones para Adivinanza (Escondidos por defecto) -->
-            <div id="guess-buttons" class="hidden flex gap-4 w-full">
-                <button onclick="handleGuess(true)" class="flex-1 bg-green-500 hover:bg-green-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">¡Sí! 🎉</button>
-                <button onclick="handleGuess(false)" class="flex-1 bg-red-500 hover:bg-red-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">No 😔</button>
+            <div id="guess-buttons" class="hidden flex flex-col gap-3 w-full">
+                <div class="flex gap-3">
+                    <button onclick="handleGuess(true)" class="flex-1 bg-green-500 hover:bg-green-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">¡Sí! 🎉</button>
+                    <button onclick="handleGuess(false)" class="flex-1 bg-red-500 hover:bg-red-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">No 😔</button>
+                </div>
+                <button onclick="reportItem()" class="text-xs text-red-300 underline hover:text-red-100 opacity-70">Reportar contenido inapropiado</button>
             </div>
         </div>
 
-        <!-- Pantalla 3: Aprendizaje (Evolución) -->
+        <!-- Pantalla 3: Aprendizaje -->
         <div id="screen-learn" class="hidden flex flex-col items-center fade-in text-left">
             <div class="text-4xl mb-2 float text-center w-full">🤯</div>
             <h2 class="text-2xl font-bold mb-4 text-center text-yellow-300 w-full">¡Me rindo!</h2>
-            <p class="text-sm mb-6 text-center">Ayúdame a aprender para la próxima vez.</p>
+            <p class="text-sm mb-6 text-center">No pude adivinarlo en dos intentos. Ayúdame a mejorar.</p>
 
             <div class="w-full space-y-4">
                 <div>
                     <label class="block text-sm font-semibold mb-1">1. ¿En qué estabas pensando?</label>
-                    <input type="text" id="learn-new-item" placeholder="Ej: Fresa" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-300">
+                    <input type="text" id="learn-new-item" placeholder="Ej: Fresa" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-yellow-300">
                 </div>
-
                 <div>
-                    <label class="block text-sm font-semibold mb-1">2. Escribe una pregunta de Sí/No para diferenciar <span id="learn-old-item-text" class="text-yellow-300"></span> de tu nueva respuesta:</label>
-                    <input type="text" id="learn-new-question" placeholder="Ej: ¿Tiene semillas pequeñas por fuera?" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-300">
+                    <label class="block text-sm font-semibold mb-1">2. Escribe una pregunta para diferenciarlo de <span id="learn-old-item-text" class="text-yellow-300"></span>:</label>
+                    <input type="text" id="learn-new-question" placeholder="Ej: ¿Es ácida?" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-yellow-300 text-sm">
                 </div>
-
                 <div>
-                    <label class="block text-sm font-semibold mb-2">3. Para tu nueva respuesta, ¿la respuesta a esa pregunta es Sí o No?</label>
+                    <label class="block text-sm font-semibold mb-2 text-center">3. Para tu respuesta, ¿la respuesta es Sí o No?</label>
                     <div class="flex gap-4">
                         <label class="flex-1 bg-white/10 border border-white/20 rounded-lg p-3 text-center cursor-pointer hover:bg-white/20 transition">
                             <input type="radio" name="learn-answer" value="yes" class="hidden" checked>
@@ -117,215 +141,206 @@
                         </label>
                     </div>
                 </div>
-
-                <button onclick="saveLearning()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-purple-900 transition py-3 rounded-xl font-bold text-lg shadow-lg mt-4">
-                    Enseñarle al Genio
-                </button>
+                <button onclick="saveLearning()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-purple-900 transition py-3 rounded-xl font-bold text-lg shadow-lg">Enseñar al Genio</button>
             </div>
         </div>
 
-        <!-- Pantalla 4: Victoria -->
+        <!-- Pantalla Victoria -->
         <div id="screen-win" class="hidden flex flex-col items-center text-center fade-in">
             <div class="text-7xl mb-4 float">🏆</div>
             <h2 class="text-3xl font-bold mb-2 text-yellow-300">¡Gané!</h2>
-            <p class="text-lg mb-8">Soy el mejor genio del mundo. Mis conocimientos crecen cada día.</p>
-            <button onclick="showScreen('screen-menu')" class="w-full bg-blue-500 hover:bg-blue-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">
-                Jugar de nuevo
-            </button>
+            <p class="text-lg mb-8" id="win-message">¡Tu mente no tiene secretos para mí!</p>
+            <button onclick="showScreen('screen-menu')" class="w-full bg-blue-500 hover:bg-blue-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">Jugar de nuevo</button>
         </div>
 
     </div>
 
-    <script>
-        // --- BASE DE DATOS INICIAL (El "Cerebro" del Genio) ---
-        // Se guarda en la memoria de la sesión. 
-        // Estructura: Nodos de tipo 'question' (con ramas yes/no) o 'answer' (hojas finales).
-        const knowledgeBase = {
-            frutas: {
-                type: 'question',
-                text: '¿Es de color rojo?',
-                yes: { type: 'answer', text: 'Manzana' },
-                no: { type: 'answer', text: 'Plátano' }
-            },
-            peliculas: {
-                type: 'question',
-                text: '¿Es una película de animación?',
-                yes: { type: 'answer', text: 'Toy Story' },
-                no: { type: 'answer', text: 'Titanic' }
-            },
-            objetos: {
-                type: 'question',
-                text: '¿Necesita electricidad para funcionar?',
-                yes: { type: 'answer', text: 'Teléfono móvil' },
-                no: { type: 'answer', text: 'Silla' }
-            },
-            animales: {
-                type: 'question',
-                text: '¿Es un animal doméstico?',
-                yes: { type: 'answer', text: 'Perro' },
-                no: { type: 'answer', text: 'León' }
-            }
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let user = null;
+        async function initAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                user = auth.currentUser;
+            } catch (e) { showCustomAlert("Error de conexión"); }
+        }
+        initAuth();
+
+        const defaultKnowledgeBase = {
+            frutas: { type: 'question', text: '¿Es de color rojo?', yes: { type: 'answer', text: 'Manzana' }, no: { type: 'answer', text: 'Plátano' } },
+            peliculas: { type: 'question', text: '¿Es de dibujos animados?', yes: { type: 'answer', text: 'Toy Story' }, no: { type: 'answer', text: 'Titanic' } },
+            objetos: { type: 'question', text: '¿Usa pilas o batería?', yes: { type: 'answer', text: 'Control remoto' }, no: { type: 'answer', text: 'Mesa' } },
+            animales: { type: 'question', text: '¿Es doméstico?', yes: { type: 'answer', text: 'Gato' }, no: { type: 'answer', text: 'Tigre' } }
         };
 
-        // Variables de estado del juego
         let currentMode = '';
+        let currentTreeRoot = null;
         let currentNode = null;
         let parentNode = null;
-        let lastDirection = ''; // 'yes' o 'no'
+        let lastDirection = '';
+        let attemptsLeft = 2; // --- NUEVA LÓGICA DE INTENTOS ---
+        let firstFailedNode = null; // Guardamos el primer error para aprender de él si el segundo también falla
 
         const icons = { frutas: '🍎', peliculas: '🎬', objetos: '🪑', animales: '🐶' };
 
-        // --- FUNCIONES DE INTERFAZ ---
+        window.showScreen = (id) => {
+            ['screen-menu', 'screen-game', 'screen-learn', 'screen-win'].forEach(s => document.getElementById(s).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        };
 
-        // Muestra una pantalla específica y oculta las demás
-        function showScreen(screenId) {
-            document.getElementById('screen-menu').classList.add('hidden');
-            document.getElementById('screen-game').classList.add('hidden');
-            document.getElementById('screen-learn').classList.add('hidden');
-            document.getElementById('screen-win').classList.add('hidden');
-            
-            const screen = document.getElementById(screenId);
-            screen.classList.remove('hidden');
-            
-            // Reiniciar animación
-            screen.classList.remove('fade-in');
-            void screen.offsetWidth; // Trigger reflow
-            screen.classList.add('fade-in');
-        }
+        window.setLoading = (val) => document.getElementById('loading-overlay').classList[val ? 'remove' : 'add']('hidden');
+        
+        window.showCustomAlert = (msg) => {
+            document.getElementById('custom-alert-text').innerText = msg;
+            document.getElementById('custom-alert').classList.remove('hidden');
+        };
 
-        // --- LÓGICA DEL JUEGO ---
+        window.closeAlert = () => document.getElementById('custom-alert').classList.add('hidden');
 
-        // Inicia el juego en el modo seleccionado
-        function startGame(mode) {
+        window.startGame = async (mode) => {
+            if (!user) return showCustomAlert("Conectando...");
+            setLoading(true);
             currentMode = mode;
-            currentNode = knowledgeBase[mode];
-            parentNode = null;
-            lastDirection = '';
+            attemptsLeft = 2;
+            firstFailedNode = null;
+            document.getElementById('attempt-badge').classList.add('hidden');
 
-            document.getElementById('game-mode-badge').innerText = mode;
-            document.getElementById('game-icon').innerText = icons[mode];
-            
-            updateGameUI();
-            showScreen('screen-game');
-        }
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'knowledge_trees', mode);
+                const snap = await getDoc(docRef);
+                currentTreeRoot = snap.exists() ? JSON.parse(snap.data().treeData) : defaultKnowledgeBase[mode];
+                if(!snap.exists()) await setDoc(docRef, { treeData: JSON.stringify(currentTreeRoot) });
+                
+                currentNode = currentTreeRoot;
+                parentNode = null;
+                updateGameUI();
+                showScreen('screen-game');
+                document.getElementById('game-mode-badge').innerText = mode;
+                document.getElementById('game-icon').innerText = icons[mode];
+            } catch (e) { showCustomAlert("Error al cargar datos"); }
+            setLoading(false);
+        };
 
-        // Actualiza el texto y los botones dependiendo de si es pregunta o adivinanza
         function updateGameUI() {
-            const questionText = document.getElementById('question-text');
-            const qButtons = document.getElementById('question-buttons');
-            const gButtons = document.getElementById('guess-buttons');
+            const qText = document.getElementById('question-text');
+            const qBtn = document.getElementById('question-buttons');
+            const gBtn = document.getElementById('guess-buttons');
 
             if (currentNode.type === 'question') {
-                questionText.innerText = currentNode.text;
-                qButtons.classList.remove('hidden');
-                gButtons.classList.add('hidden');
-            } else if (currentNode.type === 'answer') {
-                questionText.innerHTML = `¿Estás pensando en:<br><span class="text-yellow-300 text-4xl mt-2 block">${currentNode.text}</span>?`;
-                qButtons.classList.add('hidden');
-                gButtons.classList.remove('hidden');
+                qText.innerText = currentNode.text;
+                qBtn.classList.remove('hidden');
+                gBtn.classList.add('hidden');
+            } else {
+                qText.innerHTML = `¿Estás pensando en:<br><span class="text-yellow-300 text-4xl mt-2 block">${currentNode.text}</span>?`;
+                qBtn.classList.add('hidden');
+                gBtn.classList.remove('hidden');
             }
         }
 
-        // Maneja la respuesta a una pregunta (Sí o No)
-        function answerQuestion(answer) {
+        window.answerQuestion = (dir) => {
             parentNode = currentNode;
-            lastDirection = answer;
-            currentNode = currentNode[answer]; // Avanza por la rama correspondiente
+            lastDirection = dir;
+            currentNode = currentNode[dir];
             updateGameUI();
-        }
+        };
 
-        // Maneja la respuesta a la adivinanza final
-        function handleGuess(isCorrect) {
-            if (isCorrect) {
+        window.handleGuess = (correct) => {
+            if (correct) {
+                document.getElementById('win-message').innerText = attemptsLeft === 2 ? "¡Lo adiviné a la primera!" : "¡Me costó, pero al final lo supe!";
                 showScreen('screen-win');
             } else {
-                startLearning();
+                attemptsLeft--;
+                if (attemptsLeft > 0) {
+                    // --- SEGUNDO INTENTO ---
+                    firstFailedNode = { node: currentNode, parent: parentNode, dir: lastDirection };
+                    document.getElementById('attempt-badge').classList.remove('hidden');
+                    // Volvemos atrás un paso o intentamos la otra rama si es posible
+                    // Para simplificar: le pedimos al usuario que siga respondiendo si hay más ramas,
+                    // pero como es un árbol binario, si falló la "hoja", volvemos al inicio para buscar otra ruta
+                    // o simplemente dejamos que el genio se rinda.
+                    // Mejora: El genio dice "Mmm, déjame pensar otra opción..."
+                    showCustomAlert("¡Mmm! Déjame intentar otra ruta...");
+                    currentNode = currentTreeRoot; // Reinicia la búsqueda
+                    parentNode = null;
+                    updateGameUI();
+                } else {
+                    // --- FALLO DEFINITIVO ---
+                    startLearning();
+                }
             }
-        }
+        };
 
-        // --- LÓGICA DE APRENDIZAJE (EVOLUCIÓN) ---
+        // --- SISTEMA DE REPORTES ---
+        window.reportItem = async () => {
+            if (!currentNode || currentNode.type !== 'answer') return;
+            setLoading(true);
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'reports'), {
+                    item: currentNode.text,
+                    mode: currentMode,
+                    timestamp: new Date().toISOString(),
+                    userId: user.uid
+                });
+                showCustomAlert("Gracias. He enviado este reporte para revisión.");
+                showScreen('screen-menu');
+            } catch (e) { showCustomAlert("No se pudo enviar el reporte."); }
+            setLoading(false);
+        };
 
-        // Prepara la pantalla de aprendizaje
         function startLearning() {
-            document.getElementById('learn-old-item-text').innerText = `"${currentNode.text}"`;
-            document.getElementById('learn-new-item').value = '';
-            document.getElementById('learn-new-question').value = '';
-            
-            // Resetear radios visuals
-            const radios = document.getElementsByName('learn-answer');
-            radios[0].checked = true; // Por defecto 'Sí'
-            updateRadioStyles();
-
+            // Aprendemos sobre el primer fallo para que el árbol sea más preciso
+            const targetNode = firstFailedNode ? firstFailedNode.node : currentNode;
+            document.getElementById('learn-old-item-text').innerText = `"${targetNode.text}"`;
             showScreen('screen-learn');
         }
 
-        // Event listener para estilos de radio buttons
-        document.querySelectorAll('input[name="learn-answer"]').forEach(radio => {
-            radio.addEventListener('change', updateRadioStyles);
-        });
+        window.saveLearning = async () => {
+            const newItem = document.getElementById('learn-new-item').value.trim();
+            const newQ = document.getElementById('learn-new-question').value.trim();
+            const isYes = document.querySelector('input[name="learn-answer"]:checked').value === 'yes';
 
-        function updateRadioStyles() {
-            document.querySelectorAll('input[name="learn-answer"]').forEach(radio => {
-                const label = radio.parentElement;
-                if (radio.checked) {
-                    label.classList.add('bg-white/30', 'border-yellow-300', 'text-yellow-300');
-                    label.classList.remove('bg-white/10', 'border-white/20');
-                } else {
-                    label.classList.remove('bg-white/30', 'border-yellow-300', 'text-yellow-300');
-                    label.classList.add('bg-white/10', 'border-white/20');
-                }
-            });
-        }
+            if (!newItem || !newQ) return showCustomAlert("Faltan datos");
 
-        // Guarda el nuevo conocimiento en el árbol
-        function saveLearning() {
-            const newItemText = document.getElementById('learn-new-item').value.trim();
-            const newQuestionText = document.getElementById('learn-new-question').value.trim();
-            let newAnswerIsYes = false;
+            const finalQ = (newQ.startsWith('¿') ? '' : '¿') + newQ + (newQ.endsWith('?') ? '' : '?');
             
-            document.getElementsByName('learn-answer').forEach(radio => {
-                if (radio.checked && radio.value === 'yes') newAnswerIsYes = true;
-            });
+            // Usamos el nodo que falló originalmente (el primero o el segundo)
+            const failedNode = firstFailedNode ? firstFailedNode.node : currentNode;
+            const pNode = firstFailedNode ? firstFailedNode.parent : parentNode;
+            const lDir = firstFailedNode ? firstFailedNode.dir : lastDirection;
 
-            // Validaciones básicas
-            if (!newItemText || !newQuestionText) {
-                alert('Por favor, llena todos los campos para que pueda aprender.');
-                return;
-            }
-
-            // Asegurar que la pregunta termine en "?"
-            let finalQuestion = newQuestionText;
-            if (!finalQuestion.endsWith('?')) finalQuestion += '?';
-            if (!finalQuestion.startsWith('¿')) finalQuestion = '¿' + finalQuestion;
-
-            // 1. Crear el nuevo nodo de respuesta para el nuevo ítem
-            const newAnswerNode = { type: 'answer', text: newItemText };
-            
-            // 2. Conservar el nodo de respuesta anterior que fallamos en adivinar
-            const oldAnswerNode = currentNode;
-
-            // 3. Crear el nuevo nodo de pregunta que divide el ítem viejo y el nuevo
-            const newQuestionNode = {
+            const newNode = {
                 type: 'question',
-                text: finalQuestion,
-                yes: newAnswerIsYes ? newAnswerNode : oldAnswerNode,
-                no: newAnswerIsYes ? oldAnswerNode : newAnswerNode
+                text: finalQ,
+                yes: isYes ? { type: 'answer', text: newItem } : failedNode,
+                no: isYes ? failedNode : { type: 'answer', text: newItem }
             };
 
-            // 4. Conectar este nuevo nodo de pregunta al árbol original
-            if (parentNode === null) {
-                // Caso rarísimo donde el árbol solo tenía 1 elemento de raíz
-                knowledgeBase[currentMode] = newQuestionNode;
-            } else {
-                // Reemplazamos la rama vieja del padre con la nueva pregunta
-                parentNode[lastDirection] = newQuestionNode;
-            }
+            if (!pNode) currentTreeRoot = newNode;
+            else pNode[lDir] = newNode;
 
-            // Volver al menú
-            alert('¡Gracias! He aprendido algo nuevo. 🧞‍♂️🧠');
-            showScreen('screen-menu');
-        }
-
+            setLoading(true);
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'knowledge_trees', currentMode), {
+                    treeData: JSON.stringify(currentTreeRoot)
+                });
+                showCustomAlert("¡Aprendido! Mi mente ahora es más poderosa.");
+                showScreen('screen-menu');
+            } catch (e) { showCustomAlert("Error al guardar"); }
+            setLoading(false);
+        };
     </script>
 </body>
 </html>
