@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Genio Adivinador</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #2e0249 0%, #570a57 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+    <!-- Contenedor Principal -->
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 relative overflow-hidden">
+        
+        <!-- Pantalla 1: Menú Principal -->
+        <div id="screen-menu" class="flex flex-col items-center text-center fade-in">
+            <div class="text-6xl mb-4 float">🧞‍♂️</div>
+            <h1 class="text-3xl font-bold mb-2 text-yellow-300">El Genio</h1>
+            <p class="text-sm mb-8 text-gray-200">Piensa en algo y trataré de adivinarlo. Si fallo, ¡me enseñarás y me haré más inteligente!</p>
+            
+            <h2 class="text-xl font-semibold mb-4">Elige un modo de juego:</h2>
+            <div class="grid grid-cols-2 gap-4 w-full">
+                <button onclick="startGame('frutas')" class="bg-red-500 hover:bg-red-600 transition p-4 rounded-2xl font-bold shadow-lg flex flex-col items-center">
+                    <span class="text-3xl mb-1">🍎</span> Frutas
+                </button>
+                <button onclick="startGame('peliculas')" class="bg-blue-500 hover:bg-blue-600 transition p-4 rounded-2xl font-bold shadow-lg flex flex-col items-center">
+                    <span class="text-3xl mb-1">🎬</span> Películas
+                </button>
+                <button onclick="startGame('objetos')" class="bg-green-500 hover:bg-green-600 transition p-4 rounded-2xl font-bold shadow-lg flex flex-col items-center">
+                    <span class="text-3xl mb-1">🪑</span> Objetos
+                </button>
+                <button onclick="startGame('animales')" class="bg-orange-500 hover:bg-orange-600 transition p-4 rounded-2xl font-bold shadow-lg flex flex-col items-center">
+                    <span class="text-3xl mb-1">🐶</span> Animales
+                </button>
+            </div>
+        </div>
+
+        <!-- Pantalla 2: Juego (Preguntas y Adivinanzas) -->
+        <div id="screen-game" class="hidden flex flex-col items-center text-center fade-in">
+            <button onclick="showScreen('screen-menu')" class="absolute top-4 left-4 text-gray-300 hover:text-white text-sm font-semibold">
+                ← Volver
+            </button>
+            <div class="text-5xl mb-6 float mt-8" id="game-icon">🧞‍♂️</div>
+            <span id="game-mode-badge" class="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold mb-4 uppercase tracking-wider"></span>
+            
+            <h2 id="question-text" class="text-2xl font-bold mb-8 min-h-[80px] flex items-center justify-center">¿...?</h2>
+            
+            <!-- Botones para Preguntas -->
+            <div id="question-buttons" class="flex gap-4 w-full">
+                <button onclick="answerQuestion('yes')" class="flex-1 bg-green-500 hover:bg-green-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">Sí</button>
+                <button onclick="answerQuestion('no')" class="flex-1 bg-red-500 hover:bg-red-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">No</button>
+            </div>
+
+            <!-- Botones para Adivinanza (Escondidos por defecto) -->
+            <div id="guess-buttons" class="hidden flex gap-4 w-full">
+                <button onclick="handleGuess(true)" class="flex-1 bg-green-500 hover:bg-green-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">¡Sí! 🎉</button>
+                <button onclick="handleGuess(false)" class="flex-1 bg-red-500 hover:bg-red-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">No 😔</button>
+            </div>
+        </div>
+
+        <!-- Pantalla 3: Aprendizaje (Evolución) -->
+        <div id="screen-learn" class="hidden flex flex-col items-center fade-in text-left">
+            <div class="text-4xl mb-2 float text-center w-full">🤯</div>
+            <h2 class="text-2xl font-bold mb-4 text-center text-yellow-300 w-full">¡Me rindo!</h2>
+            <p class="text-sm mb-6 text-center">Ayúdame a aprender para la próxima vez.</p>
+
+            <div class="w-full space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">1. ¿En qué estabas pensando?</label>
+                    <input type="text" id="learn-new-item" placeholder="Ej: Fresa" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-300">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-1">2. Escribe una pregunta de Sí/No para diferenciar <span id="learn-old-item-text" class="text-yellow-300"></span> de tu nueva respuesta:</label>
+                    <input type="text" id="learn-new-question" placeholder="Ej: ¿Tiene semillas pequeñas por fuera?" class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-300">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-2">3. Para tu nueva respuesta, ¿la respuesta a esa pregunta es Sí o No?</label>
+                    <div class="flex gap-4">
+                        <label class="flex-1 bg-white/10 border border-white/20 rounded-lg p-3 text-center cursor-pointer hover:bg-white/20 transition">
+                            <input type="radio" name="learn-answer" value="yes" class="hidden" checked>
+                            <span class="font-bold">Sí</span>
+                        </label>
+                        <label class="flex-1 bg-white/10 border border-white/20 rounded-lg p-3 text-center cursor-pointer hover:bg-white/20 transition">
+                            <input type="radio" name="learn-answer" value="no" class="hidden">
+                            <span class="font-bold">No</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="saveLearning()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-purple-900 transition py-3 rounded-xl font-bold text-lg shadow-lg mt-4">
+                    Enseñarle al Genio
+                </button>
+            </div>
+        </div>
+
+        <!-- Pantalla 4: Victoria -->
+        <div id="screen-win" class="hidden flex flex-col items-center text-center fade-in">
+            <div class="text-7xl mb-4 float">🏆</div>
+            <h2 class="text-3xl font-bold mb-2 text-yellow-300">¡Gané!</h2>
+            <p class="text-lg mb-8">Soy el mejor genio del mundo. Mis conocimientos crecen cada día.</p>
+            <button onclick="showScreen('screen-menu')" class="w-full bg-blue-500 hover:bg-blue-600 transition py-4 rounded-xl font-bold text-xl shadow-lg">
+                Jugar de nuevo
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- BASE DE DATOS INICIAL (El "Cerebro" del Genio) ---
+        // Se guarda en la memoria de la sesión. 
+        // Estructura: Nodos de tipo 'question' (con ramas yes/no) o 'answer' (hojas finales).
+        const knowledgeBase = {
+            frutas: {
+                type: 'question',
+                text: '¿Es de color rojo?',
+                yes: { type: 'answer', text: 'Manzana' },
+                no: { type: 'answer', text: 'Plátano' }
+            },
+            peliculas: {
+                type: 'question',
+                text: '¿Es una película de animación?',
+                yes: { type: 'answer', text: 'Toy Story' },
+                no: { type: 'answer', text: 'Titanic' }
+            },
+            objetos: {
+                type: 'question',
+                text: '¿Necesita electricidad para funcionar?',
+                yes: { type: 'answer', text: 'Teléfono móvil' },
+                no: { type: 'answer', text: 'Silla' }
+            },
+            animales: {
+                type: 'question',
+                text: '¿Es un animal doméstico?',
+                yes: { type: 'answer', text: 'Perro' },
+                no: { type: 'answer', text: 'León' }
+            }
+        };
+
+        // Variables de estado del juego
+        let currentMode = '';
+        let currentNode = null;
+        let parentNode = null;
+        let lastDirection = ''; // 'yes' o 'no'
+
+        const icons = { frutas: '🍎', peliculas: '🎬', objetos: '🪑', animales: '🐶' };
+
+        // --- FUNCIONES DE INTERFAZ ---
+
+        // Muestra una pantalla específica y oculta las demás
+        function showScreen(screenId) {
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-learn').classList.add('hidden');
+            document.getElementById('screen-win').classList.add('hidden');
+            
+            const screen = document.getElementById(screenId);
+            screen.classList.remove('hidden');
+            
+            // Reiniciar animación
+            screen.classList.remove('fade-in');
+            void screen.offsetWidth; // Trigger reflow
+            screen.classList.add('fade-in');
+        }
+
+        // --- LÓGICA DEL JUEGO ---
+
+        // Inicia el juego en el modo seleccionado
+        function startGame(mode) {
+            currentMode = mode;
+            currentNode = knowledgeBase[mode];
+            parentNode = null;
+            lastDirection = '';
+
+            document.getElementById('game-mode-badge').innerText = mode;
+            document.getElementById('game-icon').innerText = icons[mode];
+            
+            updateGameUI();
+            showScreen('screen-game');
+        }
+
+        // Actualiza el texto y los botones dependiendo de si es pregunta o adivinanza
+        function updateGameUI() {
+            const questionText = document.getElementById('question-text');
+            const qButtons = document.getElementById('question-buttons');
+            const gButtons = document.getElementById('guess-buttons');
+
+            if (currentNode.type === 'question') {
+                questionText.innerText = currentNode.text;
+                qButtons.classList.remove('hidden');
+                gButtons.classList.add('hidden');
+            } else if (currentNode.type === 'answer') {
+                questionText.innerHTML = `¿Estás pensando en:<br><span class="text-yellow-300 text-4xl mt-2 block">${currentNode.text}</span>?`;
+                qButtons.classList.add('hidden');
+                gButtons.classList.remove('hidden');
+            }
+        }
+
+        // Maneja la respuesta a una pregunta (Sí o No)
+        function answerQuestion(answer) {
+            parentNode = currentNode;
+            lastDirection = answer;
+            currentNode = currentNode[answer]; // Avanza por la rama correspondiente
+            updateGameUI();
+        }
+
+        // Maneja la respuesta a la adivinanza final
+        function handleGuess(isCorrect) {
+            if (isCorrect) {
+                showScreen('screen-win');
+            } else {
+                startLearning();
+            }
+        }
+
+        // --- LÓGICA DE APRENDIZAJE (EVOLUCIÓN) ---
+
+        // Prepara la pantalla de aprendizaje
+        function startLearning() {
+            document.getElementById('learn-old-item-text').innerText = `"${currentNode.text}"`;
+            document.getElementById('learn-new-item').value = '';
+            document.getElementById('learn-new-question').value = '';
+            
+            // Resetear radios visuals
+            const radios = document.getElementsByName('learn-answer');
+            radios[0].checked = true; // Por defecto 'Sí'
+            updateRadioStyles();
+
+            showScreen('screen-learn');
+        }
+
+        // Event listener para estilos de radio buttons
+        document.querySelectorAll('input[name="learn-answer"]').forEach(radio => {
+            radio.addEventListener('change', updateRadioStyles);
+        });
+
+        function updateRadioStyles() {
+            document.querySelectorAll('input[name="learn-answer"]').forEach(radio => {
+                const label = radio.parentElement;
+                if (radio.checked) {
+                    label.classList.add('bg-white/30', 'border-yellow-300', 'text-yellow-300');
+                    label.classList.remove('bg-white/10', 'border-white/20');
+                } else {
+                    label.classList.remove('bg-white/30', 'border-yellow-300', 'text-yellow-300');
+                    label.classList.add('bg-white/10', 'border-white/20');
+                }
+            });
+        }
+
+        // Guarda el nuevo conocimiento en el árbol
+        function saveLearning() {
+            const newItemText = document.getElementById('learn-new-item').value.trim();
+            const newQuestionText = document.getElementById('learn-new-question').value.trim();
+            let newAnswerIsYes = false;
+            
+            document.getElementsByName('learn-answer').forEach(radio => {
+                if (radio.checked && radio.value === 'yes') newAnswerIsYes = true;
+            });
+
+            // Validaciones básicas
+            if (!newItemText || !newQuestionText) {
+                alert('Por favor, llena todos los campos para que pueda aprender.');
+                return;
+            }
+
+            // Asegurar que la pregunta termine en "?"
+            let finalQuestion = newQuestionText;
+            if (!finalQuestion.endsWith('?')) finalQuestion += '?';
+            if (!finalQuestion.startsWith('¿')) finalQuestion = '¿' + finalQuestion;
+
+            // 1. Crear el nuevo nodo de respuesta para el nuevo ítem
+            const newAnswerNode = { type: 'answer', text: newItemText };
+            
+            // 2. Conservar el nodo de respuesta anterior que fallamos en adivinar
+            const oldAnswerNode = currentNode;
+
+            // 3. Crear el nuevo nodo de pregunta que divide el ítem viejo y el nuevo
+            const newQuestionNode = {
+                type: 'question',
+                text: finalQuestion,
+                yes: newAnswerIsYes ? newAnswerNode : oldAnswerNode,
+                no: newAnswerIsYes ? oldAnswerNode : newAnswerNode
+            };
+
+            // 4. Conectar este nuevo nodo de pregunta al árbol original
+            if (parentNode === null) {
+                // Caso rarísimo donde el árbol solo tenía 1 elemento de raíz
+                knowledgeBase[currentMode] = newQuestionNode;
+            } else {
+                // Reemplazamos la rama vieja del padre con la nueva pregunta
+                parentNode[lastDirection] = newQuestionNode;
+            }
+
+            // Volver al menú
+            alert('¡Gracias! He aprendido algo nuevo. 🧞‍♂️🧠');
+            showScreen('screen-menu');
+        }
+
+    </script>
+</body>
+</html>
